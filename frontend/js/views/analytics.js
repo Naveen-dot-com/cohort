@@ -108,7 +108,6 @@ export function renderAnalyticsView(container, ctx) {
         <div class="page-head-copy">
           <span class="eyebrow">Cohort intelligence</span>
           <h1>Class Analytics</h1>
-          <p>At-a-glance academic standing, subject averages, and grade distribution.</p>
         </div>
         <div class="page-head-actions no-print">
           ${isAdmin && regStats ? `<button type="button" class="btn btn-secondary btn-sm" id="jumpAccountsBtn">${ICONS.accounts} ${regStats.registeredCount}/${regStats.activeStudents} Registered</button>` : ''}
@@ -122,7 +121,6 @@ export function renderAnalyticsView(container, ctx) {
         <article class="kpi-card accent-sage">
           <div class="kpi-label">Class Strength</div>
           <div class="kpi-value sage">${a.classSize}</div>
-          <div class="kpi-sub">Active student records</div>
         </article>
         <article class="kpi-card">
           <div class="kpi-label">Cohort Average</div>
@@ -208,15 +206,15 @@ export function renderAnalyticsView(container, ctx) {
           </div>
           <div class="risk-bars">
             <div class="risk-bar-item">
-              <div class="risk-bar-head"><span><strong>High risk</strong> <span class="subtle">(PWG, 3+ COP, or under 60%)</span></span><b>${riskHigh} · ${((riskHigh / totalN) * 100).toFixed(0)}%</b></div>
+              <div class="risk-bar-head"><span><strong>High risk</strong></span><b>${riskHigh} · ${((riskHigh / totalN) * 100).toFixed(0)}%</b></div>
               <div class="meter-track"><div class="meter-fill risk-bar-fill-rose" style="width:${(riskHigh / totalN) * 100}%"></div></div>
             </div>
             <div class="risk-bar-item">
-              <div class="risk-bar-head"><span><strong>Medium risk</strong> <span class="subtle">(PCP or under 65%)</span></span><b>${riskMid} · ${((riskMid / totalN) * 100).toFixed(0)}%</b></div>
+              <div class="risk-bar-head"><span><strong>Medium risk</strong></span><b>${riskMid} · ${((riskMid / totalN) * 100).toFixed(0)}%</b></div>
               <div class="meter-track"><div class="meter-fill risk-bar-fill-terracotta" style="width:${(riskMid / totalN) * 100}%"></div></div>
             </div>
             <div class="risk-bar-item">
-              <div class="risk-bar-head"><span><strong>Low risk</strong> <span class="subtle">(PASS and 65%+)</span></span><b>${riskLow} · ${((riskLow / totalN) * 100).toFixed(0)}%</b></div>
+              <div class="risk-bar-head"><span><strong>Low risk</strong></span><b>${riskLow} · ${((riskLow / totalN) * 100).toFixed(0)}%</b></div>
               <div class="meter-track"><div class="meter-fill risk-bar-fill-sage" style="width:${(riskLow / totalN) * 100}%"></div></div>
             </div>
           </div>

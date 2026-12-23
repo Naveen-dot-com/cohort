@@ -103,9 +103,6 @@ export function renderCurriculumView(container, ctx) {
         <div class="page-head-copy">
           <span class="eyebrow">${isStudent ? 'Your academic tracks' : 'Academic structure'}</span>
           <h1>${isStudent ? 'My Specialization & Syllabus' : 'Curriculum & Faculty'}</h1>
-          <p>${isStudent
-            ? 'Your assigned dual specializations, faculty experts, compulsory core papers, and complete syllabi.'
-            : 'Explore all dual specializations, assigned faculty experts, compulsory core papers, and full syllabi.'}</p>
         </div>
       </div>
 

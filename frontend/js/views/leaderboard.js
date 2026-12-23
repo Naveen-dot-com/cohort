@@ -36,7 +36,6 @@ export function renderLeaderboardView(container, ctx) {
         <div class="page-head-copy">
           <span class="eyebrow">Cohort rankings</span>
           <h1>Class Leaderboard</h1>
-          <p>Filter, sort, and export active cohort standings across Semesters 1 and 2.</p>
         </div>
         <div class="page-head-actions no-print">
           <button type="button" class="btn btn-secondary btn-sm" id="exportLeaderboardPdfBtn">${ICONS.pdf} Export PDF</button>
@@ -48,7 +47,6 @@ export function renderLeaderboardView(container, ctx) {
         <article class="kpi-card accent-sage">
           <div class="kpi-label">Class Strength</div>
           <div class="kpi-value sage">${cohort.length}</div>
-          <div class="kpi-sub">Active student profiles</div>
         </article>
         <article class="kpi-card">
           <div class="kpi-label">Highest Total</div>

@@ -32,7 +32,6 @@ export function renderCompareView(container, ctx) {
         <div class="page-head-copy">
           <span class="eyebrow">Side-by-side analysis</span>
           <h1>Student Comparison</h1>
-          <p>Select 2 to 4 students to compare semester totals and theory subject performance.</p>
         </div>
         <div class="page-head-actions no-print">
           <span class="pill pill-sage tabular" id="cmpCountPill">${ctx.compareRolls.length} / 4 selected</span>

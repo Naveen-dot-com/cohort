@@ -71,9 +71,6 @@ export function renderAuthScreen(root, onAuthenticated) {
               <label for="signupRoll">Roll Number</label>
               <input class="input tabular" id="signupRoll" name="rollNo" type="text" inputmode="numeric" autocomplete="username" placeholder="Enter your university Roll Number" required>
             </div>
-            <div class="auth-banner auth-banner-info">
-              Enter your Roll Number to confirm your identity before setting your password. Each Roll Number can register only once.
-            </div>
             ${bannerHtml}
             <button type="submit" class="btn btn-primary" style="width:100%;min-height:2.75rem;" ${state.busy ? 'disabled' : ''}>
               ${state.busy ? '<span class="spinner" aria-hidden="true"></span> Checking…' : 'Verify Roll Number'}
@@ -103,10 +100,6 @@ export function renderAuthScreen(root, onAuthenticated) {
       }
     } else {
       const label = state.role === 'admin' ? 'Administrator Passcode' : 'Faculty Passcode';
-      const hint =
-        state.role === 'admin'
-          ? 'Sign in with your administrator passcode to manage cohort analytics, records, and student account resets.'
-          : 'Sign in with your faculty passcode to access cohort analytics, leaderboard, comparisons, and curriculum.';
       bodyHtml = `
         <form class="auth-form" id="passcodeForm" novalidate>
           <div class="field">
@@ -118,7 +111,6 @@ export function renderAuthScreen(root, onAuthenticated) {
               </button>
             </div>
           </div>
-          <div class="auth-banner auth-banner-info">${hint}</div>
           ${bannerHtml}
           <button type="submit" class="btn btn-primary" style="width:100%;min-height:2.75rem;" ${state.busy ? 'disabled' : ''}>
             ${state.busy ? '<span class="spinner" aria-hidden="true"></span> Verifying…' : `Continue as ${state.role === 'admin' ? 'Admin' : 'Faculty'}`}
@@ -132,7 +124,6 @@ export function renderAuthScreen(root, onAuthenticated) {
         <div class="auth-brand">
           <div class="brand-mark">${BRAND_SVG}</div>
           <h1>Cohort</h1>
-          <p>Official MBA academic performance portal for students, faculty, and administrators.</p>
         </div>
 
         <section class="auth-card" aria-label="Sign in">

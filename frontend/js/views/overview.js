@@ -133,7 +133,6 @@ export function renderOverviewView(container, ctx) {
             ${makeInfoTip('Calculated as the equal-weight average of Semester 1 and Semester 2 SGPA.', 'How CGPA is calculated')}
           </div>
           <div class="kpi-value sage">${cgpa.toFixed(2)}</div>
-          <div class="kpi-sub">After 2 semesters</div>
         </article>
         <article class="kpi-card">
           <div class="kpi-label">Overall Score</div>
@@ -238,7 +237,6 @@ export function renderOverviewView(container, ctx) {
             <button type="button" class="btn btn-ghost btn-sm no-print" data-nav="leaderboard">Leaderboard →</button>
           </div>
           <div class="insight-list">${strongHtml}</div>
-          <p class="subtle" style="font-size:0.72rem;margin-top:0.75rem;">Practical &amp; qualifying subjects are excluded from theory rankings.</p>
         </div>
       </section>
 

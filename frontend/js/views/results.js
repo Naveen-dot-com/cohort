@@ -66,7 +66,6 @@ export function renderResultsView(container, ctx) {
           <div class="page-head-copy">
             <span class="eyebrow">${esc(titleCase(detail.name))} · Roll ${esc(detail.rollNo)}</span>
             <h1>Academic Results</h1>
-            <p>Click any subject title to read its complete unit-wise syllabus.</p>
           </div>
           <div class="page-head-actions no-print">
             <button type="button" class="btn btn-secondary btn-sm" id="resultsPdfBtn">${ICONS.pdf} Export PDF</button>
@@ -95,7 +94,6 @@ export function renderResultsView(container, ctx) {
           <article class="kpi-card">
             <div class="kpi-label">SGPA</div>
             <div class="kpi-value">${Number(sem.sgpa || 0).toFixed(2)}</div>
-            <div class="kpi-sub">Semester grade avg.</div>
           </article>
           <article class="kpi-card">
             <div class="kpi-label">Percentage</div>
@@ -105,7 +103,7 @@ export function renderResultsView(container, ctx) {
           <article class="kpi-card">
             <div class="kpi-label">Result</div>
             <div style="margin-top:0.35rem;">${resultPill(sem.resultStatus || detail.resultStatus)}</div>
-            <div class="kpi-sub">${sem.declaredOn ? `Declared ${esc(sem.declaredOn)}` : 'Standing status'}</div>
+            ${sem.declaredOn ? `<div class="kpi-sub">Declared ${esc(sem.declaredOn)}</div>` : ''}
           </article>
         </section>
 

@@ -25,7 +25,6 @@ export function renderAdminDirectoryView(container, ctx) {
         <div class="page-head-copy">
           <span class="eyebrow">Student records</span>
           <h1>Directory</h1>
-          <p>Select any active student to inspect their complete overview, semester marks, and target planner.</p>
         </div>
         <span class="pill pill-sage tabular">${all.length} profiles</span>
       </div>
@@ -36,7 +35,6 @@ export function renderAdminDirectoryView(container, ctx) {
             <label for="dirSearch">Find Student</label>
             <input class="input" id="dirSearch" type="search" placeholder="Search by name, roll number, or enrollment…">
           </div>
-          <span class="subtle" style="font-size:0.76rem;padding-bottom:0.55rem;white-space:nowrap;">Shortcut: <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></span>
         </div>
         <div id="dirGridHost"></div>
       </section>
@@ -132,7 +130,6 @@ export function renderAdminAccountsView(container, ctx) {
         <div class="page-head-copy">
           <span class="eyebrow">Administrator control</span>
           <h1>Student Accounts</h1>
-          <p>Search by Roll Number or Name and reset registered accounts so students can sign up again.</p>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="refreshAcctBtn">${ICONS.reset} Refresh</button>
       </div>
@@ -205,12 +202,10 @@ export function renderAdminAccountsView(container, ctx) {
         <article class="kpi-card">
           <div class="kpi-label">Not Yet Registered</div>
           <div class="kpi-value terracotta">${s.unregistered}</div>
-          <div class="kpi-sub">Eligible for first-time sign up</div>
         </article>
         <article class="kpi-card">
           <div class="kpi-label">Total Directory</div>
           <div class="kpi-value">${s.total}</div>
-          <div class="kpi-sub">Backed by Cloudflare D1</div>
         </article>
       `;
 
