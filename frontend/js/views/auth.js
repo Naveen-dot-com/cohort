@@ -311,6 +311,11 @@ export function renderAuthScreen(root, onAuthenticated) {
       state.busy = true;
       state.banner = null;
       render();
+      const pwEl = document.getElementById('authPasscode');
+      if (pwEl) {
+        pwEl.value = passcode;
+        pwEl.disabled = true;
+      }
       try {
         const res = await API.login({ role: state.role, passcode });
         await onAuthenticated(res);

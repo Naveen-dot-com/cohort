@@ -41,19 +41,27 @@ export async function apiRequest(path, options = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response;
+  const timeoutCtrl = new AbortController();
+  const timeoutId = setTimeout(() => timeoutCtrl.abort(), 15000);
+  const fetchSignal = signal || timeoutCtrl.signal;
   try {
     response = await fetch(`${CONFIG.API_BASE_URL}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal,
+      signal: fetchSignal,
     });
-  } catch {
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new ApiError('The server took too long to respond. Please try again.', 0, 'TIMEOUT');
+    }
     throw new ApiError(
       'Unable to reach the Cohort server. Please check your connection or API URL configuration.',
       0,
       'NETWORK_ERROR'
     );
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   let data = null;

@@ -74,6 +74,7 @@ function showAuth() {
 
 async function enterPortal() {
   authRoot.hidden = true;
+  authRoot.innerHTML = '';
   appShell.hidden = false;
   appMain.innerHTML = `<div class="view-stack"><div class="skeleton" style="min-height:8rem;"></div><div class="kpi-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>`;
 
