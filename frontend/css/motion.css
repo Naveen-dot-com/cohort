@@ -1,0 +1,164 @@
+/* Cohort — Fluid Spring Transitions, Top-Layer Materialization & Print Styles */
+
+@media (prefers-reduced-motion: no-preference) {
+  .view-enter {
+    animation: viewMaterialize 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-timing-function: linear(0, 0.36 12%, 0.72 28%, 0.92 48%, 0.99 72%, 1);
+  }
+
+  .auth-card {
+    animation: cardRise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-timing-function: linear(0, 0.34 10%, 0.78 28%, 1.02 52%, 0.995 76%, 1);
+  }
+
+  /* Native <dialog> Liquid Glass Materialize (scale + blur + opacity) */
+  dialog {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+    transition:
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 280ms,
+      overlay 280ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+  }
+
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity 240ms ease, display 240ms, overlay 240ms;
+    transition-behavior: allow-discrete;
+  }
+  dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Popover Hint Reveal */
+  [popover].tip-popover {
+    opacity: 0;
+    transform: scale(0.95);
+    transition:
+      opacity 160ms ease-out,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 220ms,
+      overlay 220ms;
+    transition-behavior: allow-discrete;
+  }
+  [popover].tip-popover:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    transform: scale(1);
+  }
+  @starting-style {
+    [popover].tip-popover:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  /* Sortable table element-scoped view transitions */
+  table.data-table tbody tr {
+    view-transition-name: match-element;
+  }
+}
+
+@keyframes viewMaterialize {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Reduced motion: keep instant crisp opacity comprehension without vestibular travel */
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  .view-enter,
+  .auth-card {
+    animation: none !important;
+    transform: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Clean Institutional Print Layout */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+  .paper-grain,
+  .app-header,
+  .mobile-dock,
+  .toast,
+  .no-print,
+  .hero-actions,
+  .chip-row,
+  .planner-balance,
+  .info-tip,
+  [popover] {
+    display: none !important;
+  }
+  .app-main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .surface,
+  .kpi-card,
+  .student-hero {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 1px solid #D4D4D4 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .student-hero h1,
+  .hero-eyebrow,
+  .hero-badges,
+  .hero-chip {
+    color: #111111 !important;
+    border-color: #D4D4D4 !important;
+    background: transparent !important;
+  }
+  .table-wrap {
+    border: 1px solid #CCCCCC !important;
+    overflow: visible !important;
+  }
+  .app-footer {
+    padding-top: 1rem;
+    border-top: 1px solid #E5E5E5;
+  }
+}

@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+worker/node_modules/
+
+# Secrets & local env
+.env
+.env.*
+worker/.dev.vars
+!.dev.vars.example
+
+# Cloudflare / Wrangler
+worker/.wrangler/
+.wrangler/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Generated temporary artifacts
+dist/
+coverage/

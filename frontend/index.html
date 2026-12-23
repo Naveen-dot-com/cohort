@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Cohort — MBA Academic Portal</title>
+  <meta name="description" content="Official institutional MBA academic portal for students, faculty, and administrators.">
+  <meta name="theme-color" content="#F5F2EB">
+  <meta name="application-name" content="Cohort">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cohort">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/auth.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="stylesheet" href="./css/motion.css">
+</head>
+<body>
+  <a href="#appMain" class="skip-link">Skip to main content</a>
+
+  <!-- Ultra-subtle tactile warm linen film grain -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Single-Entry Authentication Screen -->
+  <div id="authRoot" class="auth-screen" hidden></div>
+
+  <!-- Authenticated Institutional Portal Shell -->
+  <div id="appShell" class="app-shell" hidden>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 91.9 40.6 A 36.5 36.5 0 1 0 91.9 87.4" stroke="#FFFDF9" stroke-width="12" stroke-linecap="round"/>
+              <circle cx="97.5" cy="64" r="9" fill="#C28E76"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Cohort</div>
+            <div class="brand-tag">MBA Academic Portal</div>
+          </div>
+        </div>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <ul class="primary-nav-list" id="desktopNavList" role="tablist"></ul>
+        </nav>
+
+        <div class="header-right">
+          <div class="user-pill" id="userPill">
+            <span class="user-avatar-dot" id="userAvatarDot" aria-hidden="true">C</span>
+            <span class="user-pill-text">
+              <span class="user-pill-name" id="userPillName">—</span>
+              <span class="user-pill-role" id="userPillRole">—</span>
+            </span>
+          </div>
+          <button type="button" class="icon-btn no-print" id="logoutBtn" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="appMain" class="app-main" tabindex="-1"></main>
+
+    <footer class="app-footer">
+      <strong>Cohort</strong> · Institutional MBA Academic Portal
+    </footer>
+
+    <nav class="mobile-dock no-print" id="mobileDock" aria-label="Mobile navigation"></nav>
+  </div>
+
+  <!-- Native Syllabus Modal Dialog -->
+  <dialog id="syllabusDialog" closedby="any" aria-labelledby="syllabusDialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow" id="syllabusDialogCode">SUBJECT</span>
+          <h1 id="syllabusDialogTitle">Subject Syllabus</h1>
+          <div class="muted" id="syllabusDialogMeta" style="font-size:0.78rem;margin-top:0.25rem;"></div>
+        </div>
+        <button type="button" class="icon-btn" id="syllabusDialogClose" aria-label="Close syllabus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body" id="syllabusDialogBody"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Admin Reset Confirmation Dialog -->
+  <dialog id="confirmDialog" closedby="any" aria-labelledby="confirmDialogTitle">
+    <div class="dialog-card dialog-sm">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">Confirmation</span>
+          <h1 id="confirmDialogTitle">Reset account?</h1>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <p id="confirmDialogMessage" class="muted" style="font-size:0.88rem;line-height:1.55;"></p>
+      </div>
+      <form method="dialog" class="dialog-foot">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="confirmDialogOk">Reset Account</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Hidden file input for profile avatar upload -->
+  <input id="photoFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+  <!-- Chart Tooltip (positioned dynamically) -->
+  <div id="chartTooltip" class="chart-tooltip" role="status" aria-live="off"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Boot script -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

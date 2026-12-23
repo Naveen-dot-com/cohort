@@ -1,0 +1,20 @@
+{
+  "name": "cohort-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply cohort-db --local",
+    "db:seed:local": "wrangler d1 execute cohort-db --local --file=./seeds/0001_seed_html_only.sql",
+    "db:migrate:remote": "wrangler d1 migrations apply cohort-db --remote",
+    "db:seed:remote": "wrangler d1 execute cohort-db --remote --file=./seeds/0001_seed_html_only.sql"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250601.0",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.20.0"
+  }
+}

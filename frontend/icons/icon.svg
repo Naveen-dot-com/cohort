@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cohort">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3F5343"/>
+      <stop offset="100%" stop-color="#607864"/>
+    </linearGradient>
+    <linearGradient id="cMark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#EAE5D9"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="rgba(255,253,249,0.22)" stroke-width="1.5"/>
+  <path d="M 91.9 40.6 A 36.5 36.5 0 1 0 91.9 87.4" fill="none" stroke="url(#cMark)" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="97.5" cy="64" r="8.2" fill="#C28E76"/>
+</svg>

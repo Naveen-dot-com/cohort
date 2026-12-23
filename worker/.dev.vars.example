@@ -1,0 +1,9 @@
+# Copy this file to worker/.dev.vars for local development with `wrangler dev`.
+# NEVER commit worker/.dev.vars to Git.
+# In production, store these with:
+#   npx wrangler secret put FACULTY_PASSCODE
+#   npx wrangler secret put ADMIN_PASSCODE
+
+FACULTY_PASSCODE=your_faculty_passcode_here
+ADMIN_PASSCODE=your_admin_passcode_here
+ENVIRONMENT=development
