@@ -1,5 +1,14 @@
 import { API } from '../api.js';
-import { ICONS, confirmDialog, esc, formatShortDate, resultPill, showToast } from '../ui.js';
+import {
+  ICONS,
+  avatarChip,
+  confirmDialog,
+  esc,
+  formatShortDate,
+  resultPill,
+  showToast,
+  titleCase,
+} from '../ui.js';
 
 export function renderAdminDirectoryView(container, ctx) {
   const active = (ctx.cohort || []).map((s) => ({ kind: 'active', s }));
@@ -22,12 +31,12 @@ export function renderAdminDirectoryView(container, ctx) {
       </div>
 
       <section class="surface">
-        <div class="filter-bar" style="margin-bottom:1rem;">
+        <div class="filter-bar compact-bar" style="margin-bottom:1rem;">
           <div class="field search-field">
             <label for="dirSearch">Find Student</label>
             <input class="input" id="dirSearch" type="search" placeholder="Search by name, roll number, or enrollment…">
           </div>
-          <span class="subtle" style="font-size:0.75rem;padding-bottom:0.55rem;">Tip: press <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></span>
+          <span class="subtle" style="font-size:0.76rem;padding-bottom:0.55rem;white-space:nowrap;">Shortcut: <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></span>
         </div>
         <div id="dirGridHost"></div>
       </section>
@@ -53,35 +62,44 @@ export function renderAdminDirectoryView(container, ctx) {
     host.innerHTML = `
       <div class="directory-grid">
         ${list
-          .map(({ kind, s }, i) => {
+          .map(({ kind, s }) => {
+            const display = titleCase(s.name);
             if (kind === 'active') {
               return `
                 <button type="button" class="dir-card" data-open-student="${esc(s.rollNo)}">
                   <span class="dir-left">
-                    <span class="dir-index">${i + 1}</span>
+                    ${avatarChip(s.name, s.photoDataUrl, 'lg')}
                     <span class="dir-main">
-                      <b>${esc(s.name)}</b>
-                      <small>${esc(s.rollNo)} · ${esc(s.resultStatus)} · #${s.rank}</small>
+                      <b title="${esc(display)}">${esc(display)}</b>
+                      <span class="dir-meta-line">
+                        <span>${esc(s.rollNo)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>${esc(s.resultStatus)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>#${s.rank}</span>
+                      </span>
                     </span>
                   </span>
                   <span class="dir-right">
                     <strong>${s.percentage.toFixed(1)}%</strong>
-                    <span class="subtle" style="font-size:0.68rem;">Open →</span>
+                    <span class="subtle" style="font-size:0.7rem;">Open →</span>
                   </span>
                 </button>
               `;
             }
             return `
-              <div class="dir-card cancelled" aria-label="${esc(s.name)} cancelled admission">
+              <div class="dir-card cancelled" aria-label="${esc(display)} cancelled admission">
                 <span class="dir-left">
-                  <span class="dir-index">${i + 1}</span>
+                  ${avatarChip(s.name, null, 'lg')}
                   <span class="dir-main">
-                    <b>${esc(s.name)}</b>
-                    <small>${esc(s.rollNo)}</small>
+                    <b title="${esc(display)}">${esc(display)}</b>
+                    <span class="dir-meta-line" style="color:var(--rose-dark);opacity:0.85;">
+                      <span>${esc(s.rollNo)}</span>
+                    </span>
                   </span>
                 </span>
                 <span class="dir-right">
-                  <strong>${esc(s.statusNote || 'CANCELLED')}</strong>
+                  <span class="pill pill-cancelled" style="font-size:0.66rem;">Cancelled</span>
                 </span>
               </div>
             `;
@@ -127,12 +145,12 @@ export function renderAdminAccountsView(container, ctx) {
       </section>
 
       <section class="surface">
-        <div class="filter-bar">
+        <div class="filter-bar compact-bar">
           <div class="field search-field">
             <label for="acctSearch">Search Students</label>
             <input class="input" id="acctSearch" type="search" placeholder="Search by Roll Number or Name…">
           </div>
-          <div class="chip-row" style="margin-top:0;">
+          <div class="chip-row" style="margin-top:0;padding-bottom:0.2rem;">
             ${[
               ['all', 'All'],
               ['registered', 'Registered'],
@@ -218,6 +236,7 @@ export function renderAdminAccountsView(container, ctx) {
               ${data.students
                 .map((st) => {
                   const isCancelled = st.admissionStatus !== 'ACTIVE';
+                  const display = titleCase(st.name);
                   const acctPill = isCancelled
                     ? `<span class="pill pill-cancelled">Cancelled</span>`
                     : st.registered
@@ -227,12 +246,17 @@ export function renderAdminAccountsView(container, ctx) {
                   const actionHtml = isCancelled
                     ? `<span class="subtle" style="font-size:0.74rem;">Inactive</span>`
                     : st.registered
-                    ? `<button type="button" class="btn btn-danger-soft btn-sm" data-reset-roll="${esc(st.rollNo)}" data-reset-name="${esc(st.name)}">Reset Account</button>`
+                    ? `<button type="button" class="btn btn-danger-soft btn-sm" data-reset-roll="${esc(st.rollNo)}" data-reset-name="${esc(display)}">Reset Account</button>`
                     : `<span class="subtle" style="font-size:0.74rem;">Awaiting sign up</span>`;
 
                   return `
                     <tr>
-                      <td class="cell-primary"><strong>${esc(st.name)}</strong></td>
+                      <td class="cell-primary">
+                        <div class="name-with-avatar">
+                          ${avatarChip(st.name, st.photoDataUrl, 'sm')}
+                          <strong style="font-weight:620;">${esc(display)}</strong>
+                        </div>
+                      </td>
                       <td data-label="Roll" class="mono" style="font-size:0.8rem;">${esc(st.rollNo)}</td>
                       <td data-label="Academic">${isCancelled ? resultPill('CANCELLED') : resultPill(st.resultStatus)}</td>
                       <td data-label="Account">${acctPill}</td>

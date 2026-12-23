@@ -18,6 +18,35 @@ export function initialsOf(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+/**
+ * Calm institutional Title Case formatting so shouting ALL-CAPS names
+ * don't overflow cards, tables, or top-3 rows.
+ */
+export function titleCase(value) {
+  const str = String(value || '').trim();
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (m) => m.toUpperCase())
+    .replace(/\b(Dr|Mr|Ms|Mrs|Prof)\./gi, (m) => m[0].toUpperCase() + m.slice(1).toLowerCase())
+    .replace(/\b(Of|And|In|For|The|To)\b/g, (m, _g, offset) => (offset === 0 ? m : m.toLowerCase()));
+}
+
+export function buildPhotoMap(cohort) {
+  const map = new Map();
+  for (const s of cohort || []) {
+    if (s.rollNo && s.photoDataUrl) map.set(s.rollNo, s.photoDataUrl);
+  }
+  return map;
+}
+
+export function avatarChip(name, photoUrl, size = 'sm', fallbackText = null) {
+  const content = photoUrl
+    ? `<img src="${esc(photoUrl)}" alt="${esc(titleCase(name))}" loading="lazy">`
+    : esc(fallbackText || initialsOf(name));
+  return `<span class="avatar-chip ${size}" aria-hidden="true">${content}</span>`;
+}
+
 export function formatShortDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -35,6 +64,7 @@ export const ICONS = {
   directory: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   accounts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
   download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  pdf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9.5 15.5 2.5 2.5 2.5-2.5"/></svg>`,
   print: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
   camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
@@ -173,7 +203,7 @@ export function attachSortableTable(table, statusEl) {
   }
 }
 
-export async function compressAvatarFile(file, maxDim = 256) {
+export async function compressAvatarFile(file, maxDim = 192) {
   if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
     throw new Error('Please choose a JPEG, PNG, or WebP image.');
   }
@@ -203,5 +233,5 @@ export async function compressAvatarFile(file, maxDim = 256) {
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, 0, 0, w, h);
-  return canvas.toDataURL('image/jpeg', 0.84);
+  return canvas.toDataURL('image/jpeg', 0.80);
 }

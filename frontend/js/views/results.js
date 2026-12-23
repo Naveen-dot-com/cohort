@@ -1,5 +1,6 @@
 import { makeInfoTip, wireTooltips } from '../a11y.js';
-import { ICONS, esc, resultPill } from '../ui.js';
+import { exportStudentReportPdf } from '../pdf.js';
+import { ICONS, esc, resultPill, showToast, titleCase } from '../ui.js';
 
 export function renderResultsView(container, ctx) {
   const detail = ctx.studentDetail;
@@ -45,7 +46,7 @@ export function renderResultsView(container, ctx) {
               <span class="subtle" style="margin-left:0.4rem;font-size:0.72rem;">${sub.credits} cr</span>
             </td>
             <td data-label="Subject">
-              <button type="button" class="syllabus-link" data-open-syllabus="${esc(sub.code)}">${esc(sub.name)}</button>
+              <button type="button" class="syllabus-link" data-open-syllabus="${esc(sub.code)}">${esc(titleCase(sub.name))}</button>
               ${extraTag}
             </td>
             <td data-label="Type"><span class="pill pill-neutral">${esc(sub.type)}</span></td>
@@ -63,11 +64,12 @@ export function renderResultsView(container, ctx) {
       <div class="view-stack view-enter">
         <div class="page-head">
           <div class="page-head-copy">
-            <span class="eyebrow">${esc(detail.name)} · Roll ${esc(detail.rollNo)}</span>
+            <span class="eyebrow">${esc(titleCase(detail.name))} · Roll ${esc(detail.rollNo)}</span>
             <h1>Academic Results</h1>
             <p>Click any subject title to read its complete unit-wise syllabus.</p>
           </div>
           <div class="page-head-actions no-print">
+            <button type="button" class="btn btn-secondary btn-sm" id="resultsPdfBtn">${ICONS.pdf} Export PDF</button>
             <div class="segmented" style="min-width:13.5rem;" role="tablist" aria-label="Choose semester">
               ${detail.semesters
                 .map(
@@ -171,6 +173,10 @@ export function renderResultsView(container, ctx) {
       btn.addEventListener('click', () => ctx.openSyllabus(btn.dataset.openSyllabus));
     });
     container.querySelector('#backOverviewBtn')?.addEventListener('click', () => ctx.navigate('overview'));
+    container.querySelector('#resultsPdfBtn')?.addEventListener('click', () => {
+      exportStudentReportPdf(detail, cohortRow, ctx.cohort.length);
+      showToast('PDF report downloaded.');
+    });
   }
 
   draw();

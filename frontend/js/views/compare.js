@@ -1,6 +1,7 @@
 import { API } from '../api.js';
 import { renderCompareGroupedChart } from '../charts.js';
-import { esc, showToast } from '../ui.js';
+import { exportComparePdf } from '../pdf.js';
+import { ICONS, avatarChip, esc, showToast, titleCase } from '../ui.js';
 
 export function renderCompareView(container, ctx) {
   const cohort = ctx.cohort || [];
@@ -23,6 +24,7 @@ export function renderCompareView(container, ctx) {
   }
 
   let latestReq = 0;
+  let lastData = null;
 
   container.innerHTML = `
     <div class="view-stack view-enter">
@@ -32,7 +34,10 @@ export function renderCompareView(container, ctx) {
           <h1>Student Comparison</h1>
           <p>Select 2 to 4 students to compare semester totals and theory subject performance.</p>
         </div>
-        <span class="pill pill-sage tabular" id="cmpCountPill">${ctx.compareRolls.length} / 4 selected</span>
+        <div class="page-head-actions no-print">
+          <span class="pill pill-sage tabular" id="cmpCountPill">${ctx.compareRolls.length} / 4 selected</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportComparePdfBtn" disabled>${ICONS.pdf} Export PDF</button>
+        </div>
       </div>
 
       <section class="surface no-print">
@@ -43,8 +48,9 @@ export function renderCompareView(container, ctx) {
               return `
                 <label class="compare-option ${checked ? 'selected' : ''}">
                   <input type="checkbox" value="${esc(s.rollNo)}" ${checked ? 'checked' : ''}>
+                  ${avatarChip(s.name, s.photoDataUrl, 'xs')}
                   <span class="compare-option-meta">
-                    <span>${esc(s.name)}</span>
+                    <span>${esc(titleCase(s.name))}</span>
                     <small>#${s.rank} · ${s.percentage.toFixed(1)}%</small>
                   </span>
                 </label>
@@ -60,12 +66,21 @@ export function renderCompareView(container, ctx) {
     </div>
   `;
 
+  const pdfBtn = container.querySelector('#exportComparePdfBtn');
+  pdfBtn.addEventListener('click', () => {
+    if (!lastData) return;
+    exportComparePdf(lastData);
+    showToast('Comparison PDF downloaded.');
+  });
+
   async function loadComparison() {
     const out = container.querySelector('#cmpOutput');
     const pill = container.querySelector('#cmpCountPill');
     pill.textContent = `${ctx.compareRolls.length} / 4 selected`;
 
     if (ctx.compareRolls.length < 2) {
+      lastData = null;
+      pdfBtn.disabled = true;
       out.innerHTML = `<div class="empty-state"><strong>Select at least 2 students</strong>Choose one more student above to generate the comparison.</div>`;
       return;
     }
@@ -75,17 +90,23 @@ export function renderCompareView(container, ctx) {
     try {
       const data = await API.compare(ctx.compareRolls);
       if (reqId !== latestReq) return;
+      lastData = data;
+      pdfBtn.disabled = false;
 
       const buildTable = (sem, rows) => {
         const key = sem === 1 ? 's1Marks' : 's2Marks';
         const headerCols = data.students
-          .map((st) => `<th scope="col" class="num">${esc(st.name.split(' ')[0])}</th>`)
+          .map((st) => {
+            const first = titleCase(st.name.split(' ')[0]);
+            const photo = st.photoDataUrl || cohort.find((c) => c.rollNo === st.rollNo)?.photoDataUrl;
+            return `<th scope="col" class="num"><span style="display:inline-flex;align-items:center;gap:0.35rem;">${avatarChip(st.name, photo, 'xs')}${esc(first)}</span></th>`;
+          })
           .join('');
         const bodyRows = rows
           .map((r) => {
             const bestNames = data.students
               .filter((st) => r.bestRolls.includes(st.rollNo))
-              .map((st) => st.name.split(' ')[0])
+              .map((st) => titleCase(st.name.split(' ')[0]))
               .join(', ');
             const scoreCells = r.scores
               .map((v) => {
@@ -97,7 +118,7 @@ export function renderCompareView(container, ctx) {
               <tr>
                 <td class="cell-primary">
                   <strong class="mono" style="font-size:0.78rem;">${esc(r.code)}</strong>
-                  <div class="muted" style="font-size:0.75rem;">${esc(r.name)}</div>
+                  <div class="muted" style="font-size:0.75rem;">${esc(titleCase(r.name))}</div>
                 </td>
                 ${scoreCells}
                 <td data-label="Best">${r.bestScore !== null ? `<strong>${esc(bestNames)}</strong> · ${r.bestScore}` : '—'}</td>
@@ -154,6 +175,8 @@ export function renderCompareView(container, ctx) {
       renderCompareGroupedChart(out.querySelector('#cmpChartHost'), data.students);
     } catch (err) {
       if (reqId !== latestReq) return;
+      lastData = null;
+      pdfBtn.disabled = true;
       out.innerHTML = `<div class="empty-state"><strong>Could not load comparison</strong>${esc(err.message)}</div>`;
     }
   }

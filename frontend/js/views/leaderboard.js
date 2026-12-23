@@ -1,5 +1,16 @@
 import { makeInfoTip, wireTooltips } from '../a11y.js';
-import { ICONS, attachSortableTable, esc, exportCsv, resultPill, riskPill, showToast } from '../ui.js';
+import { exportLeaderboardPdf } from '../pdf.js';
+import {
+  ICONS,
+  attachSortableTable,
+  avatarChip,
+  esc,
+  exportCsv,
+  resultPill,
+  riskPill,
+  showToast,
+  titleCase,
+} from '../ui.js';
 
 export function renderLeaderboardView(container, ctx) {
   const filters = {
@@ -28,6 +39,7 @@ export function renderLeaderboardView(container, ctx) {
           <p>Filter, sort, and export active cohort standings across Semesters 1 and 2.</p>
         </div>
         <div class="page-head-actions no-print">
+          <button type="button" class="btn btn-secondary btn-sm" id="exportLeaderboardPdfBtn">${ICONS.pdf} Export PDF</button>
           <button type="button" class="btn btn-secondary btn-sm" id="exportLeaderboardBtn">${ICONS.download} Export CSV</button>
         </div>
       </div>
@@ -41,7 +53,10 @@ export function renderLeaderboardView(container, ctx) {
         <article class="kpi-card">
           <div class="kpi-label">Highest Total</div>
           <div class="kpi-value">${ctx.analytics.topScore?.totalMarks ?? 0}</div>
-          <div class="kpi-sub">${esc(ctx.analytics.topScore?.name || '—')}</div>
+          <div class="kpi-sub">
+            ${ctx.analytics.topScore ? avatarChip(ctx.analytics.topScore.name, ctx.analytics.topScore.photoDataUrl, 'xs') : ''}
+            <span>${esc(titleCase(ctx.analytics.topScore?.name || '—'))}</span>
+          </div>
         </article>
         <article class="kpi-card">
           <div class="kpi-label">${myRow ? 'Your Rank' : 'Class Average'}</div>
@@ -51,9 +66,16 @@ export function renderLeaderboardView(container, ctx) {
         <article class="kpi-card">
           <div class="kpi-label">
             Risk Breakdown
-            ${makeInfoTip('<strong>High:</strong> PWG, 3+ COP, or &lt;60%.<br><strong>Medium:</strong> PCP or &lt;65%.<br><strong>Low:</strong> PASS and 65%+.', 'Risk classification rules')}
+            ${makeInfoTip(
+              [
+                { label: 'High', text: 'PWG, 3+ carry-over papers, or under 60%.' },
+                { label: 'Medium', text: 'PCP or under 65%.' },
+                { label: 'Low', text: 'PASS and 65% or higher.' },
+              ],
+              'Risk classification rules'
+            )}
           </div>
-          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem;">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.25rem;">
             <span class="pill pill-pwg">${highRisk} High</span>
             <span class="pill pill-pcp">${midRisk} Mid</span>
             <span class="pill pill-pass">${lowRisk} Low</span>
@@ -129,15 +151,21 @@ export function renderLeaderboardView(container, ctx) {
     const rows = list
       .map((s) => {
         const isMe = myRoll && s.rollNo === myRoll;
-        const nameCell = isAdmin
-          ? `<button type="button" class="syllabus-link" data-open-student="${esc(s.rollNo)}">${esc(s.name)}</button>`
-          : `<strong>${esc(s.name)}</strong>`;
+        const display = titleCase(s.name);
+        const nameEl = isAdmin
+          ? `<button type="button" class="syllabus-link" data-open-student="${esc(s.rollNo)}">${esc(display)}</button>`
+          : `<strong style="font-weight:620;color:var(--charcoal);">${esc(display)}</strong>`;
         return `
           <tr class="${isMe ? 'row-me' : ''}">
             <td data-label="Rank" data-value="${s.rank}" class="tabular"><strong>#${s.rank}</strong></td>
-            <td data-label="Student" class="cell-primary" data-value="${esc(s.name)}">
-              ${nameCell}
-              <div class="subtle tabular" style="font-size:0.72rem;">${esc(s.rollNo)}</div>
+            <td data-label="Student" class="cell-primary" data-value="${esc(display)}">
+              <div class="name-with-avatar">
+                ${avatarChip(s.name, s.photoDataUrl, 'sm')}
+                <div class="name-with-avatar-copy">
+                  ${nameEl}
+                  <span class="subtle tabular" style="font-size:0.72rem;">${esc(s.rollNo)}</span>
+                </div>
+              </div>
             </td>
             <td data-label="Sem 1" data-value="${s.s1Marks}" class="num tabular">${s.s1Marks}</td>
             <td data-label="Sem 2" data-value="${s.s2Marks}" class="num tabular">${s.s2Marks}</td>
@@ -211,6 +239,16 @@ export function renderLeaderboardView(container, ctx) {
     container.querySelector('#lbMinPct').value = '0';
     container.querySelector('#lbMaxPct').value = '100';
     renderTable();
+  });
+  container.querySelector('#exportLeaderboardPdfBtn').addEventListener('click', () => {
+    const list = getFiltered();
+    const parts = [];
+    if (filters.status !== 'ALL') parts.push(`Status: ${filters.status}`);
+    if (filters.risk !== 'ALL') parts.push(`Risk: ${filters.risk}`);
+    if (filters.minPct > 0 || filters.maxPct < 100) parts.push(`${filters.minPct}%–${filters.maxPct}%`);
+    if (filters.q.trim()) parts.push(`Search: "${filters.q.trim()}"`);
+    exportLeaderboardPdf(list, ctx.analytics, parts.length ? parts.join(' · ') : 'All active students');
+    showToast(`Exported ${list.length} records to PDF.`);
   });
   container.querySelector('#exportLeaderboardBtn').addEventListener('click', () => {
     const list = getFiltered();

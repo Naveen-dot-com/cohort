@@ -1,6 +1,6 @@
 /* Cohort — Service Worker (App-Shell Caching + Safe Network-Only API) */
 
-const CACHE_NAME = 'cohort-shell-v2';
+const CACHE_NAME = 'cohort-shell-v3';
 
 const APP_SHELL = [
   './',
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './js/api.js',
   './js/a11y.js',
   './js/ui.js',
+  './js/pdf.js',
   './js/charts.js',
   './js/app.js',
   './js/views/auth.js',

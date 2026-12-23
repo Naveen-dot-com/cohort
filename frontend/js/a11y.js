@@ -8,18 +8,38 @@
 
 let tipIdSeq = 0;
 
-export function makeInfoTip(text, label = 'More information') {
-  const id = `tip-${++tipIdSeq}`;
-  const safeLabel = String(label).replace(/"/g, '&quot;');
-  const safeText = String(text)
+function escText(str) {
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+/**
+ * Render an accessible (i) toggletip button + popover without ever exposing raw HTML tags.
+ * Accepts either a plain string OR an array of { label, text } structured lines.
+ */
+export function makeInfoTip(content, label = 'More information') {
+  const id = `tip-${++tipIdSeq}`;
+  const safeLabel = escText(label).replace(/"/g, '&quot;');
+  let bodyHtml = '';
+
+  if (Array.isArray(content)) {
+    bodyHtml = content
+      .map(
+        (item) =>
+          `<div class="tip-line">${item.label ? `<strong>${escText(item.label)}:</strong> ` : ''}${escText(item.text)}</div>`
+      )
+      .join('');
+  } else {
+    bodyHtml = `<div class="tip-line">${escText(content)}</div>`;
+  }
+
   return (
     `<button type="button" class="info-tip" ` +
     `interestfor="${id}" popovertarget="${id}" popovertargetaction="show" ` +
     `aria-label="${safeLabel}">i</button>` +
-    `<span id="${id}" class="tip-popover" popover="hint">${safeText}</span>`
+    `<span id="${id}" class="tip-popover" popover="hint">${bodyHtml}</span>`
   );
 }
 

@@ -4,7 +4,7 @@
  */
 import { initA11yPolyfills } from './a11y.js';
 import { API, getToken, setToken, setUnauthorizedHandler } from './api.js';
-import { ICONS, esc, initialsOf, showToast } from './ui.js';
+import { ICONS, esc, initialsOf, showToast, titleCase } from './ui.js';
 import { renderAdminAccountsView, renderAdminDirectoryView } from './views/admin.js';
 import { renderAnalyticsView } from './views/analytics.js';
 import { renderAuthScreen } from './views/auth.js';
@@ -72,6 +72,36 @@ function showAuth() {
   });
 }
 
+function updateHeaderAvatar() {
+  const dot = document.getElementById('userAvatarDot');
+  if (!dot || !state.user) return;
+  const photo = state.user.role === 'student' ? state.studentDetail?.photoDataUrl : null;
+  if (photo) {
+    dot.innerHTML = `<img src="${esc(photo)}" alt="${esc(titleCase(state.user.displayName))}">`;
+  } else {
+    dot.textContent = initialsOf(state.user.displayName);
+  }
+}
+
+function syncStudentPhoto(rollNo, photoDataUrl) {
+  const row = state.cohort.find((s) => s.rollNo === rollNo);
+  if (row) row.photoDataUrl = photoDataUrl || null;
+  if (state.analytics?.topScore?.rollNo === rollNo) {
+    state.analytics.topScore.photoDataUrl = photoDataUrl || null;
+  }
+  for (const key of ['topOverall', 'topS1', 'topS2']) {
+    const arr = state.analytics?.[key];
+    if (Array.isArray(arr)) {
+      const hit = arr.find((x) => x.rollNo === rollNo);
+      if (hit) hit.photoDataUrl = photoDataUrl || null;
+    }
+  }
+  if (state.studentDetail?.rollNo === rollNo) {
+    state.studentDetail.photoDataUrl = photoDataUrl || null;
+  }
+  updateHeaderAvatar();
+}
+
 async function enterPortal() {
   authRoot.hidden = true;
   authRoot.innerHTML = '';
@@ -91,8 +121,8 @@ async function enterPortal() {
     state.compareRolls = [];
     state.resultsSem = 1;
 
-    document.getElementById('userAvatarDot').textContent = initialsOf(state.user.displayName);
-    document.getElementById('userPillName').textContent = state.user.displayName;
+    updateHeaderAvatar();
+    document.getElementById('userPillName').textContent = titleCase(state.user.displayName);
     document.getElementById('userPillRole').textContent = state.user.role;
 
     const defaultView = state.user.role === 'student' ? 'overview' : 'analytics';
@@ -226,6 +256,7 @@ function makeCtx() {
     openSyllabus,
     openAdminStudent,
     stepAdminStudent,
+    syncStudentPhoto,
   };
 }
 

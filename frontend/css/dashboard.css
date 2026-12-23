@@ -156,19 +156,31 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
-  padding: 1rem 1.15rem;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-height: 6.75rem;
+  padding: 1.05rem 1.15rem;
   border-radius: var(--r-lg);
   background: var(--glass-surface-bg);
   border: 1px solid var(--hairline);
   box-shadow: inset 0 1px 0 var(--rim-light), var(--shadow-sm);
   min-width: 0;
 }
-.kpi-card.accent-sage {
-  border-top: 3px solid var(--sage);
+.kpi-card.accent-sage::before,
+.kpi-card.accent-terracotta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.1rem;
+  right: 1.1rem;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
 }
-.kpi-card.accent-terracotta {
-  border-top: 3px solid var(--terracotta);
+.kpi-card.accent-sage::before {
+  background: var(--sage);
+}
+.kpi-card.accent-terracotta::before {
+  background: var(--terracotta);
 }
 .kpi-label {
   display: flex;
@@ -193,6 +205,9 @@
 .kpi-value.terracotta { color: var(--terracotta-dark); }
 .kpi-value.rose { color: var(--rose-dark); }
 .kpi-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
   font-size: 0.77rem;
   color: var(--charcoal-muted);
   white-space: nowrap;
@@ -564,29 +579,56 @@ input[type="range"].cohort-range:focus-visible {
   flex: none;
 }
 
-/* Filter Toolbar */
+/* Filter Toolbar — uniform heights & horizontal baseline alignment */
 .filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(7.5rem, 1fr)) repeat(2, minmax(5.2rem, 0.72fr)) auto;
+  align-items: end;
   gap: 0.7rem;
   padding: 0.9rem 1rem;
   border-radius: var(--r-md);
   background: var(--paper-soft);
   border: 1px solid var(--hairline);
 }
-.filter-bar .field {
-  flex: 1 1 8.5rem;
-  min-width: 7.5rem;
+.filter-bar.compact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
 }
-.filter-bar .field.search-field {
-  flex: 2 1 14rem;
+.filter-bar.compact-bar .field.search-field {
+  flex: 1 1 16rem;
+}
+.filter-bar .field {
+  min-width: 0;
 }
 .filter-bar .input,
 .filter-bar .select {
-  min-height: 2.3rem;
-  padding: 0.42rem 0.72rem;
+  height: 2.375rem;
+  min-height: 2.375rem;
   font-size: 0.83rem;
+}
+.filter-bar .input {
+  padding: 0 0.75rem;
+}
+.filter-bar .select {
+  padding: 0 2.05rem 0 0.75rem;
+}
+.filter-bar > .btn {
+  height: 2.375rem;
+  min-height: 2.375rem;
+  padding: 0 1rem;
+}
+@media (max-width: 900px) {
+  .filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filter-bar .field.search-field {
+    grid-column: 1 / -1;
+  }
+  .filter-bar > .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 
 /* Compare Selection Grid */
@@ -688,16 +730,23 @@ input[type="range"].cohort-range:focus-visible {
 .spec-student-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.38rem;
 }
 .spec-student-chip {
-  padding: 0.25rem 0.58rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.26rem;
   border-radius: var(--r-pill);
   border: 1px solid var(--hairline);
   background: var(--paper);
-  font-size: 0.71rem;
+  font-size: 0.74rem;
   font-weight: 560;
   color: var(--charcoal-soft);
+  white-space: nowrap;
+}
+.spec-student-chip.plain {
+  padding-left: 0.6rem;
 }
 
 .subject-row {
@@ -765,19 +814,25 @@ input[type="range"].cohort-range:focus-visible {
   color: var(--charcoal);
 }
 
-/* Admin Directory Cards */
+/* Admin Directory Cards — generous 3-column desktop grid, zero clipping */
 .directory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(21.5rem, 1fr));
+  gap: 0.85rem;
+}
+@media (max-width: 480px) {
+  .directory-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .dir-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.85rem;
   width: 100%;
-  padding: 0.9rem 1rem;
+  min-height: 5.15rem;
+  padding: 0.92rem 1.05rem;
   border-radius: var(--r-md);
   border: 1px solid var(--hairline);
   background: var(--paper);
@@ -799,72 +854,125 @@ button.dir-card:hover {
 .dir-left {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.78rem;
   min-width: 0;
-}
-.dir-index {
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--r-sm);
-  background: var(--linen-deep);
-  color: var(--charcoal-soft);
-  font-size: 0.76rem;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-.dir-card.cancelled .dir-index {
-  background: var(--rose-soft);
-  color: var(--rose-dark);
+  flex: 1;
 }
 .dir-main {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 .dir-main b {
   display: block;
-  font-size: 0.86rem;
-  font-weight: 650;
+  font-size: 0.9rem;
+  font-weight: 640;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  color: var(--charcoal);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dir-main small {
-  display: block;
-  font-size: 0.72rem;
+.dir-card.cancelled .dir-main b {
+  color: var(--rose-dark);
+}
+.dir-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
   color: var(--charcoal-subtle);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .dir-right {
   text-align: right;
   flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.16rem;
 }
 .dir-right strong {
   display: block;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 720;
   color: var(--sage-ink);
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
 .dir-card.cancelled .dir-right strong {
   color: var(--rose-dark);
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
 }
 
-/* Top 3 Rank Lists */
-.top3-list {
+/* Aligned Top 3 Scorers Mini-list inside Subject Breakdown Table */
+.top-scorers-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.3rem;
+  min-width: 15.5rem;
 }
+.scorer-row {
+  display: grid;
+  grid-template-columns: 1.25rem 1.35rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+.scorer-rank {
+  font-size: 0.7rem;
+  font-weight: 720;
+  color: var(--charcoal-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.scorer-name {
+  font-weight: 560;
+  color: var(--charcoal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scorer-score {
+  font-weight: 700;
+  color: var(--sage-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Risk Distribution Horizontal Bars (paired with Score Distribution) */
+.risk-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0;
+  flex: 1;
+}
+.risk-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+.risk-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.8rem;
+}
+.risk-bar-head b { font-variant-numeric: tabular-nums; }
+.risk-bar-fill-sage { background: var(--sage); }
+.risk-bar-fill-terracotta { background: var(--terracotta); }
+.risk-bar-fill-rose { background: var(--rose); }
+
 .top3-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.55rem 0.75rem;
+  gap: 0.65rem;
+  padding: 0.56rem 0.78rem;
   border-radius: var(--r-sm);
   background: var(--paper-soft);
   border: 1px solid var(--hairline);
@@ -875,37 +983,19 @@ button.dir-card:hover {
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
+  flex: 1;
 }
-.rank-medal {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 0.72rem;
-  font-weight: 740;
+.top3-name {
+  font-weight: 600;
+  color: var(--charcoal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top3-score {
   flex: none;
-  background: var(--linen-deep);
-  color: var(--charcoal-soft);
-}
-.rank-medal.r1 { background: #E9DFC5; color: #6B5322; }
-.rank-medal.r2 { background: #E4E6E7; color: #484E52; }
-.rank-medal.r3 { background: #EDD9CD; color: #7C4730; }
-
-.top-scorers-inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-.scorer-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.22rem 0.52rem;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--hairline);
-  background: var(--paper-soft);
-  font-size: 0.72rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

@@ -1,7 +1,8 @@
 import { makeInfoTip, wireTooltips } from '../a11y.js';
 import { API } from '../api.js';
 import { CONFIG } from '../config.js';
-import { ICONS, compressAvatarFile, esc, initialsOf, showToast } from '../ui.js';
+import { exportStudentReportPdf } from '../pdf.js';
+import { ICONS, compressAvatarFile, esc, initialsOf, showToast, titleCase } from '../ui.js';
 
 export function renderOverviewView(container, ctx) {
   const detail = ctx.studentDetail;
@@ -27,9 +28,10 @@ export function renderOverviewView(container, ctx) {
   const resultChipCls =
     detail.resultStatus === 'PCP' ? 'warn' : detail.resultStatus === 'PWG' ? 'danger' : '';
 
-  const specNames = (detail.specializations || []).map((sp) => `${sp.name} (${sp.code})`);
+  const specNames = (detail.specializations || []).map((sp) => `${titleCase(sp.name)} (${sp.code})`);
+  const displayName = titleCase(detail.name);
   const avatarHtml = detail.photoDataUrl
-    ? `<img src="${esc(detail.photoDataUrl)}" alt="${esc(detail.name)} profile photo">`
+    ? `<img src="${esc(detail.photoDataUrl)}" alt="${esc(displayName)} profile photo">`
     : esc(initialsOf(detail.name));
 
   const focusHtml = detail.focusAreas?.length
@@ -43,7 +45,7 @@ export function renderOverviewView(container, ctx) {
               <div class="insight-main">
                 <span class="priority-dot ${dotCls}" aria-hidden="true"></span>
                 <div class="insight-text">
-                  <b>${esc(x.name)}</b>
+                  <b>${esc(titleCase(x.name))}</b>
                   <small>${esc(x.code)} · Sem ${x.semester} · ${esc(x.priority)} priority</small>
                 </div>
               </div>
@@ -64,7 +66,7 @@ export function renderOverviewView(container, ctx) {
               <div class="insight-main">
                 <span class="priority-dot strong" aria-hidden="true"></span>
                 <div class="insight-text">
-                  <b>${esc(x.name)}</b>
+                  <b>${esc(titleCase(x.name))}</b>
                   <small>${esc(x.code)} · Sem ${x.semester}</small>
                 </div>
               </div>
@@ -106,7 +108,7 @@ export function renderOverviewView(container, ctx) {
           <div class="avatar-shell">${avatarHtml}</div>
           <div class="hero-meta">
             <div class="hero-eyebrow">${isAdminDrill ? 'Student Academic Record' : 'Welcome back'}</div>
-            <h1>${esc(detail.name)}</h1>
+            <h1>${esc(displayName)}</h1>
             <div class="hero-badges">
               <span class="hero-chip tabular">Roll ${esc(detail.rollNo)}</span>
               ${detail.enrollmentNo ? `<span class="hero-chip tabular">Enr. ${esc(detail.enrollmentNo)}</span>` : ''}
@@ -119,7 +121,7 @@ export function renderOverviewView(container, ctx) {
           <button type="button" class="hero-btn" id="uploadPhotoBtn">${ICONS.camera} Photo</button>
           ${detail.photoDataUrl ? `<button type="button" class="hero-btn" id="removePhotoBtn">Remove</button>` : ''}
           <button type="button" class="hero-btn" id="copySummaryBtn">${ICONS.copy} Summary</button>
-          <button type="button" class="hero-btn" id="printReportBtn">${ICONS.print} Print</button>
+          <button type="button" class="hero-btn" id="exportStudentPdfBtn">${ICONS.pdf} Export PDF</button>
         </div>
       </section>
 
@@ -146,12 +148,26 @@ export function renderOverviewView(container, ctx) {
         <article class="kpi-card ${risk === 'High' ? 'accent-terracotta' : ''}">
           <div class="kpi-label">
             Academic Risk
-            ${makeInfoTip('<strong>High:</strong> PWG, 3+ carry-over papers, or under 60%.<br><strong>Medium:</strong> PCP or under 65%.<br><strong>Low:</strong> PASS and 65% or higher.', 'Academic risk criteria')}
+            ${makeInfoTip(
+              [
+                { label: 'High', text: 'PWG, 3+ carry-over papers, or under 60%.' },
+                { label: 'Medium', text: 'PCP or under 65%.' },
+                { label: 'Low', text: 'PASS and 65% or higher.' },
+              ],
+              'Academic risk criteria'
+            )}
           </div>
           <div class="kpi-value ${riskCls}">${esc(risk)}</div>
           <div class="kpi-sub">
             Result: ${esc(detail.resultStatus)}
-            ${makeInfoTip('<strong>PASS:</strong> Cleared all papers.<br><strong>PCP:</strong> Promoted with Carry Over Paper(s).<br><strong>PWG:</strong> Passed With Grace.', 'Result status definitions')}
+            ${makeInfoTip(
+              [
+                { label: 'PASS', text: 'Cleared all papers.' },
+                { label: 'PCP', text: 'Promoted with Carry Over Paper(s).' },
+                { label: 'PWG', text: 'Passed With Grace.' },
+              ],
+              'Result status definitions'
+            )}
           </div>
         </article>
       </section>
@@ -268,22 +284,20 @@ export function renderOverviewView(container, ctx) {
   container.querySelector('#prevStudentBtn')?.addEventListener('click', () => ctx.stepAdminStudent(-1));
   container.querySelector('#nextStudentBtn')?.addEventListener('click', () => ctx.stepAdminStudent(1));
 
-  container.querySelector('#printReportBtn')?.addEventListener('click', () => {
-    const prev = document.title;
-    document.title = `${detail.name} — Cohort Report`;
-    window.print();
-    setTimeout(() => { document.title = prev; }, 400);
+  container.querySelector('#exportStudentPdfBtn')?.addEventListener('click', () => {
+    exportStudentReportPdf(detail, cohortRow, ctx.cohort.length);
+    showToast('PDF report downloaded.');
   });
 
   container.querySelector('#copySummaryBtn')?.addEventListener('click', () => {
     const weak = (detail.focusAreas || []).slice(0, 3);
     const text = [
-      `${detail.name} (Roll ${detail.rollNo})`,
+      `${displayName} (Roll ${detail.rollNo})`,
       `Result: ${detail.resultStatus}${detail.cop ? ` (${detail.cop})` : ''}`,
       `Overall: ${detail.totalMarks}/2000 (${pct.toFixed(1)}%) · CGPA: ${cgpa.toFixed(2)}`,
       `Class Rank: #${rankOverall} of ${ctx.cohort.length} · Risk: ${risk}`,
       `Sem 1: ${sem1.marksObtained}/1000 (${sgpa1.toFixed(2)} SGPA) | Sem 2: ${sem2.marksObtained}/1000 (${sgpa2.toFixed(2)} SGPA)`,
-      weak.length ? `Priority areas: ${weak.map((x) => `${x.name} ${x.total}/100`).join(', ')}` : 'All theory subjects at 70+.',
+      weak.length ? `Priority areas: ${weak.map((x) => `${titleCase(x.name)} ${x.total}/100`).join(', ')}` : 'All theory subjects at 70+.',
     ].join('\n');
     navigator.clipboard
       ?.writeText(text)
@@ -299,14 +313,15 @@ export function renderOverviewView(container, ctx) {
       const file = input.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressAvatarFile(file, 256);
+        const compressed = await compressAvatarFile(file, 192);
         if (isAdminDrill) {
           await API.updateStudentPhoto(detail.rollNo, compressed);
         } else {
           await API.updateMyPhoto(compressed);
         }
         detail.photoDataUrl = compressed;
-        showToast('Profile photo updated.');
+        ctx.syncStudentPhoto?.(detail.rollNo, compressed);
+        showToast('Profile photo updated for everyone.');
         renderOverviewView(container, ctx);
       } catch (err) {
         showToast(err.message || 'Could not upload photo.');
@@ -323,6 +338,7 @@ export function renderOverviewView(container, ctx) {
         await API.deleteMyPhoto();
       }
       detail.photoDataUrl = null;
+      ctx.syncStudentPhoto?.(detail.rollNo, null);
       showToast('Profile photo removed.');
       renderOverviewView(container, ctx);
     } catch (err) {

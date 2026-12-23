@@ -3,7 +3,7 @@
  * Strictly tailored to Warm Linen (#F5F2EB), Muted Sage (#8FA392),
  * Warm Terracotta (#C28E76), Soft Charcoal (#2F3437), and Muted Sand (#C8AF82).
  */
-import { esc } from './ui.js';
+import { esc, titleCase } from './ui.js';
 
 function getTooltip() {
   return document.getElementById('chartTooltip');
@@ -53,13 +53,13 @@ export function renderSubjectBarChart(container, items) {
 
   const count = items.length;
   const padL = 36;
-  const padR = 16;
-  const padT = 22;
+  const padR = 72; // Generous right gutter so the Mean pill never overlaps BMB252
+  const padT = 24;
   const padB = 54;
-  const step = count > 12 ? 44 : 62;
-  const plotW = Math.max(580, count * step);
+  const step = count > 12 ? 46 : 64;
+  const plotW = Math.max(600, count * step);
   const w = padL + plotW + padR;
-  const h = 290;
+  const h = 294;
   const plotH = h - padT - padB;
   const barW = Math.min(34, Math.max(20, step * 0.56));
   const mean = items.reduce((a, x) => a + x.average, 0) / count;
@@ -69,7 +69,7 @@ export function renderSubjectBarChart(container, items) {
     .map((val) => {
       const y = padT + plotH - (val / 100) * plotH;
       return `
-        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(47,52,55,0.08)" stroke-dasharray="${val === 0 ? '' : '3 4'}"/>
+        <line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="rgba(47,52,55,0.08)" stroke-dasharray="${val === 0 ? '' : '3 4'}"/>
         <text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="#767C7F" font-weight="500">${val}</text>
       `;
     })
@@ -83,29 +83,34 @@ export function renderSubjectBarChart(container, items) {
       const x = cx - barW / 2;
       const y = padT + plotH - bh;
       const color = item.type === 'Practical' ? '#5E7863' : barColor(val);
-      const top1 = item.top3?.[0] ? `${esc(item.top3[0].name)} (${item.top3[0].total})` : '—';
-      const tip = `<strong>${esc(item.code)} · ${val.toFixed(1)}/100</strong>${esc(item.name)}<br>Range ${item.min}–${item.max} · Top: ${top1}`;
+      const top1 = item.top3?.[0] ? `${esc(titleCase(item.top3[0].name))} (${item.top3[0].total})` : '—';
+      const tip = `<strong>${esc(item.code)} · ${val.toFixed(1)}/100</strong>${esc(titleCase(item.name))}<br>Range ${item.min}–${item.max} · Top: ${top1}`;
       const labelShort = item.code.replace(/\s+/g, '');
 
       return `
         <g tabindex="0" role="img" aria-label="${esc(item.code)} ${esc(item.name)} average ${val.toFixed(1)}" data-tip="${esc(tip)}" style="cursor:pointer;outline:none">
           <rect x="${cx - step * 0.44}" y="${padT}" width="${step * 0.88}" height="${plotH}" rx="8" fill="transparent"/>
           <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="${color}" fill-opacity="0.92"/>
-          <text x="${cx}" y="${Math.max(12, y - 5)}" text-anchor="middle" font-size="9.5" font-weight="650" fill="#2F3437">${val.toFixed(0)}</text>
-          <text x="${cx}" y="${h - 32}" text-anchor="middle" font-size="9.5" font-weight="650" fill="#4F565A">${esc(labelShort)}</text>
+          <text x="${cx}" y="${Math.max(12, y - 6)}" text-anchor="middle" font-size="9.5" font-weight="680" fill="#2F3437" style="paint-order:stroke;stroke:#FFFDF9;stroke-width:3px;stroke-linejoin:round">${val.toFixed(0)}</text>
+          <text x="${cx}" y="${h - 32}" text-anchor="middle" font-size="9.2" font-weight="640" fill="#4F565A">${esc(labelShort)}</text>
           <text x="${cx}" y="${h - 18}" text-anchor="middle" font-size="8.5" fill="#767C7F">S${item.semester}</text>
         </g>
       `;
     })
     .join('');
 
+  const meanPillX = padL + plotW + 6;
+
   container.innerHTML = `
     <div class="chart-scroll">
       <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Subject-wise class average bar chart">
         <title>Subject-wise class averages</title>
         ${gridLines}
-        <line x1="${padL}" y1="${meanY}" x2="${w - padR}" y2="${meanY}" stroke="#465E4A" stroke-width="1.25" stroke-dasharray="5 4" opacity="0.72"/>
-        <text x="${w - padR}" y="${meanY - 5}" text-anchor="end" font-size="9.5" font-weight="660" fill="#465E4A">Mean ${mean.toFixed(1)}</text>
+        <line x1="${padL}" y1="${meanY}" x2="${padL + plotW + 5}" y2="${meanY}" stroke="#465E4A" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.8"/>
+        <g>
+          <rect x="${meanPillX}" y="${meanY - 10}" width="62" height="20" rx="10" fill="#465E4A"/>
+          <text x="${meanPillX + 31}" y="${meanY + 3.5}" text-anchor="middle" font-size="9.2" font-weight="680" fill="#FFFDF9">Mean ${mean.toFixed(1)}</text>
+        </g>
         ${bars}
       </svg>
     </div>
@@ -269,7 +274,7 @@ export function renderCompareGroupedChart(container, students) {
           const bh = (Math.max(0, Math.min(100, val)) / 100) * plotH;
           const x = startX + si * (bw + gap);
           const y = padT + plotH - bh;
-          const tip = `<strong>${esc(st.name)}</strong>${esc(g.label)}: ${val.toFixed(1)}%`;
+          const tip = `<strong>${esc(titleCase(st.name))}</strong>${esc(g.label)}: ${val.toFixed(1)}%`;
           return `
             <g tabindex="0" data-tip="${esc(tip)}" style="cursor:pointer;outline:none">
               <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="${palette[si % palette.length]}"/>
@@ -291,7 +296,7 @@ export function renderCompareGroupedChart(container, students) {
       ${students
         .map(
           (st, si) =>
-            `<span class="chart-legend-item"><i class="legend-swatch" style="background:${palette[si % palette.length]}"></i>${esc(st.name)}</span>`
+            `<span class="chart-legend-item"><i class="legend-swatch" style="background:${palette[si % palette.length]}"></i>${esc(titleCase(st.name))}</span>`
         )
         .join('')}
     </div>

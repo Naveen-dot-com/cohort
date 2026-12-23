@@ -13,7 +13,7 @@ export async function handleAdminListStudents(
 
   const rowsRes = await env.DB.prepare(
     `SELECT s.id, s.roll_no, s.enrollment_no, s.name, s.admission_status, s.status_note,
-            s.result_status, s.total_marks, s.overall_cgpa,
+            s.result_status, s.total_marks, s.overall_cgpa, s.photo_data_url,
             a.registered_at, a.last_login_at, a.reset_count
      FROM students s
      LEFT JOIN student_accounts a ON a.student_id = s.id
@@ -28,6 +28,7 @@ export async function handleAdminListStudents(
     result_status: string;
     total_marks: number | null;
     overall_cgpa: number | null;
+    photo_data_url: string | null;
     registered_at: string | null;
     last_login_at: string | null;
     reset_count: number | null;
@@ -42,6 +43,7 @@ export async function handleAdminListStudents(
     resultStatus: r.result_status,
     totalMarks: r.total_marks,
     cgpa: r.overall_cgpa !== null ? Number(r.overall_cgpa.toFixed(2)) : null,
+    photoDataUrl: r.photo_data_url || null,
     registered: Boolean(r.registered_at),
     registeredAt: r.registered_at,
     lastLoginAt: r.last_login_at,

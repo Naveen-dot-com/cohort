@@ -1,6 +1,7 @@
 import { makeInfoTip, wireTooltips } from '../a11y.js';
 import { renderResultDonutChart, renderScoreHistogram, renderSubjectBarChart } from '../charts.js';
-import { ICONS, esc, exportCsv, showToast } from '../ui.js';
+import { exportAnalyticsPdf } from '../pdf.js';
+import { ICONS, avatarChip, buildPhotoMap, esc, exportCsv, showToast, titleCase } from '../ui.js';
 
 export function renderAnalyticsView(container, ctx) {
   const a = ctx.analytics;
@@ -12,6 +13,26 @@ export function renderAnalyticsView(container, ctx) {
   let semChartFilter = 'ALL';
   const isAdmin = ctx.user.role === 'admin';
   const regStats = ctx.accountStats;
+  const photos = buildPhotoMap(ctx.cohort);
+
+  // Derive topOverall cleanly even if cached API payload omits it
+  const topOverall =
+    a.topOverall && a.topOverall.length
+      ? a.topOverall
+      : (ctx.cohort || [])
+          .slice()
+          .sort((x, y) => y.totalMarks - x.totalMarks)
+          .slice(0, 3)
+          .map((s) => ({
+            rollNo: s.rollNo,
+            name: s.name,
+            marks: s.totalMarks,
+            percentage: s.percentage,
+            cgpa: s.cgpa,
+            photoDataUrl: s.photoDataUrl,
+          }));
+
+  const normalizedAnalytics = { ...a, topOverall };
 
   const subjectRows = (list) =>
     list
@@ -20,17 +41,23 @@ export function renderAnalyticsView(container, ctx) {
           <tr>
             <td class="cell-primary">
               <button type="button" class="syllabus-link mono" style="font-size:0.8rem;" data-open-syllabus="${esc(sub.code)}">${esc(sub.code)}</button>
-              <div class="muted" style="font-size:0.77rem;">${esc(sub.name)}</div>
+              <div class="muted" style="font-size:0.78rem;margin-top:0.12rem;">${esc(titleCase(sub.name))}</div>
             </td>
             <td data-label="Type"><span class="pill ${sub.type === 'Practical' ? 'pill-sage' : 'pill-neutral'}">${esc(sub.type)}</span></td>
             <td data-label="Class Avg" class="num tabular"><strong>${sub.average.toFixed(1)}</strong></td>
             <td data-label="Range" class="num tabular subtle">${sub.min}–${sub.max}</td>
             <td data-label="Top 3 Scorers">
-              <div class="top-scorers-inline">
+              <div class="top-scorers-stack">
                 ${sub.top3
                   .map(
-                    (p, idx) =>
-                      `<span class="scorer-tag"><b>#${idx + 1}</b> ${esc(p.name)} · <b>${p.total}</b></span>`
+                    (p, idx) => `
+                      <div class="scorer-row">
+                        <span class="scorer-rank">#${idx + 1}</span>
+                        ${avatarChip(p.name, photos.get(p.rollNo) || null, 'xs')}
+                        <span class="scorer-name">${esc(titleCase(p.name))}</span>
+                        <span class="scorer-score">${p.total}</span>
+                      </div>
+                    `
                   )
                   .join('')}
               </div>
@@ -40,12 +67,12 @@ export function renderAnalyticsView(container, ctx) {
       )
       .join('');
 
-  const top3Card = (title, list) => `
+  const top3Card = (title, list, formatMetric) => `
     <article class="surface">
-      <div class="section-head" style="margin-bottom:0.65rem;">
+      <div class="section-head" style="margin-bottom:0.7rem;">
         <div>
           <span class="eyebrow">Top performers</span>
-          <h3 style="font-size:1.02rem;margin-top:0.1rem;">${esc(title)}</h3>
+          <h3 style="font-size:1.02rem;margin-top:0.12rem;">${esc(title)}</h3>
         </div>
       </div>
       <div class="top3-list">
@@ -55,9 +82,13 @@ export function renderAnalyticsView(container, ctx) {
               <div class="top3-row">
                 <div class="top3-left">
                   <span class="rank-medal r${i + 1}">${i + 1}</span>
-                  <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</span>
+                  ${avatarChip(s.name, s.photoDataUrl || photos.get(s.rollNo) || null, 'sm')}
+                  <span class="top3-name">${esc(titleCase(s.name))}</span>
                 </div>
-                <strong class="tabular">${s.marks}<span class="subtle" style="font-weight:400;font-size:0.72rem;"> · ${Number(s.sgpa).toFixed(2)} SGPA</span></strong>
+                <div class="top3-score">
+                  <strong>${s.marks}</strong>
+                  <div class="subtle" style="font-size:0.68rem;">${formatMetric(s)}</div>
+                </div>
               </div>
             `
           )
@@ -65,6 +96,11 @@ export function renderAnalyticsView(container, ctx) {
       </div>
     </article>
   `;
+
+  const totalN = Math.max(1, a.classSize || 0);
+  const riskHigh = a.riskCounts?.High ?? 0;
+  const riskMid = a.riskCounts?.Medium ?? 0;
+  const riskLow = a.riskCounts?.Low ?? 0;
 
   container.innerHTML = `
     <div class="view-stack view-enter">
@@ -76,6 +112,7 @@ export function renderAnalyticsView(container, ctx) {
         </div>
         <div class="page-head-actions no-print">
           ${isAdmin && regStats ? `<button type="button" class="btn btn-secondary btn-sm" id="jumpAccountsBtn">${ICONS.accounts} ${regStats.registeredCount}/${regStats.activeStudents} Registered</button>` : ''}
+          <button type="button" class="btn btn-secondary btn-sm" id="exportAnalyticsPdfBtn">${ICONS.pdf} Export PDF</button>
           <button type="button" class="btn btn-secondary btn-sm" id="exportAnalyticsBtn">${ICONS.download} Export CSV</button>
         </div>
       </div>
@@ -103,7 +140,10 @@ export function renderAnalyticsView(container, ctx) {
         <article class="kpi-card">
           <div class="kpi-label">Top Score</div>
           <div class="kpi-value">${a.topScore?.totalMarks ?? 0}</div>
-          <div class="kpi-sub">${esc(a.topScore?.name || '—')}</div>
+          <div class="kpi-sub">
+            ${a.topScore ? avatarChip(a.topScore.name, a.topScore.photoDataUrl || photos.get(a.topScore.rollNo) || null, 'xs') : ''}
+            <span>${esc(titleCase(a.topScore?.name || '—'))}</span>
+          </div>
         </article>
         <article class="kpi-card ${a.attentionCount ? 'accent-terracotta' : ''}">
           <div class="kpi-label">Needs Attention</div>
@@ -140,8 +180,15 @@ export function renderAnalyticsView(container, ctx) {
         </article>
       </section>
 
-      <!-- Distribution Histogram + Top 3 Overall -->
-      <section class="grid-3">
+      <!-- Top 3 Performers: Overall + Semester 1 + Semester 2 -->
+      <section class="grid-3" aria-label="Top 3 performers">
+        ${top3Card('Overall · Top 3', topOverall, (s) => `${Number(s.percentage || 0).toFixed(1)}% · ${Number(s.cgpa || 0).toFixed(2)} CGPA`)}
+        ${top3Card('Semester 1 · Top 3', a.topS1, (s) => `${Number(s.sgpa || 0).toFixed(2)} SGPA`)}
+        ${top3Card('Semester 2 · Top 3', a.topS2, (s) => `${Number(s.sgpa || 0).toFixed(2)} SGPA`)}
+      </section>
+
+      <!-- Balanced 2-Column Distribution Row -->
+      <section class="grid-2-equal">
         <article class="surface">
           <div class="section-head" style="margin-bottom:0.4rem;">
             <div>
@@ -151,8 +198,29 @@ export function renderAnalyticsView(container, ctx) {
           </div>
           <div id="analyticsHistHost"></div>
         </article>
-        ${top3Card('Semester 1 · Top 3', a.topS1)}
-        ${top3Card('Semester 2 · Top 3', a.topS2)}
+
+        <article class="surface" style="display:flex;flex-direction:column;">
+          <div class="section-head" style="margin-bottom:0.4rem;">
+            <div>
+              <span class="eyebrow">Academic risk</span>
+              <h3 style="font-size:1.02rem;margin-top:0.1rem;">Support Priority Breakdown</h3>
+            </div>
+          </div>
+          <div class="risk-bars">
+            <div class="risk-bar-item">
+              <div class="risk-bar-head"><span><strong>High risk</strong> <span class="subtle">(PWG, 3+ COP, or under 60%)</span></span><b>${riskHigh} · ${((riskHigh / totalN) * 100).toFixed(0)}%</b></div>
+              <div class="meter-track"><div class="meter-fill risk-bar-fill-rose" style="width:${(riskHigh / totalN) * 100}%"></div></div>
+            </div>
+            <div class="risk-bar-item">
+              <div class="risk-bar-head"><span><strong>Medium risk</strong> <span class="subtle">(PCP or under 65%)</span></span><b>${riskMid} · ${((riskMid / totalN) * 100).toFixed(0)}%</b></div>
+              <div class="meter-track"><div class="meter-fill risk-bar-fill-terracotta" style="width:${(riskMid / totalN) * 100}%"></div></div>
+            </div>
+            <div class="risk-bar-item">
+              <div class="risk-bar-head"><span><strong>Low risk</strong> <span class="subtle">(PASS and 65%+)</span></span><b>${riskLow} · ${((riskLow / totalN) * 100).toFixed(0)}%</b></div>
+              <div class="meter-track"><div class="meter-fill risk-bar-fill-sage" style="width:${(riskLow / totalN) * 100}%"></div></div>
+            </div>
+          </div>
+        </article>
       </section>
 
       <!-- Subject Breakdown Tables -->
@@ -235,6 +303,11 @@ export function renderAnalyticsView(container, ctx) {
   });
 
   container.querySelector('#jumpAccountsBtn')?.addEventListener('click', () => ctx.navigate('accounts'));
+
+  container.querySelector('#exportAnalyticsPdfBtn')?.addEventListener('click', () => {
+    exportAnalyticsPdf(normalizedAnalytics);
+    showToast('Class analytics PDF downloaded.');
+  });
 
   container.querySelector('#exportAnalyticsBtn')?.addEventListener('click', () => {
     const rows = [

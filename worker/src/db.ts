@@ -475,7 +475,7 @@ export async function getCohortBootstrap(env: Env, user: SessionUser) {
       ),
       env.DB.prepare(
         `SELECT s.id, s.roll_no, s.enrollment_no, s.name, s.father_name, s.result_status,
-                s.total_marks, s.max_marks, s.overall_cgpa,
+                s.total_marks, s.max_marks, s.overall_cgpa, s.photo_data_url,
                 sr1.marks_obtained AS s1_marks, sr1.sgpa AS s1_sgpa,
                 sr2.marks_obtained AS s2_marks, sr2.sgpa AS s2_sgpa,
                 ss.cop_codes
@@ -557,6 +557,7 @@ export async function getCohortBootstrap(env: Env, user: SessionUser) {
     total_marks: number;
     max_marks: number;
     overall_cgpa: number;
+    photo_data_url: string | null;
     s1_marks: number;
     s1_sgpa: number;
     s2_marks: number;
@@ -605,6 +606,7 @@ export async function getCohortBootstrap(env: Env, user: SessionUser) {
       cop: isSelfOrAdmin ? r.cop_codes : null,
       risk: riskFor(r.total_marks, r.result_status, copCount),
       specs: specMap.get(r.roll_no) || [],
+      photoDataUrl: r.photo_data_url || null,
     };
   });
 
@@ -708,12 +710,24 @@ export async function getCohortBootstrap(env: Env, user: SessionUser) {
     .slice()
     .sort((a, b) => b.s1Marks - a.s1Marks)
     .slice(0, 3)
-    .map((s) => ({ rollNo: s.rollNo, name: s.name, marks: s.s1Marks, sgpa: s.s1Sgpa }));
+    .map((s) => ({ rollNo: s.rollNo, name: s.name, marks: s.s1Marks, sgpa: s.s1Sgpa, photoDataUrl: s.photoDataUrl }));
   const topS2 = cohort
     .slice()
     .sort((a, b) => b.s2Marks - a.s2Marks)
     .slice(0, 3)
-    .map((s) => ({ rollNo: s.rollNo, name: s.name, marks: s.s2Marks, sgpa: s.s2Sgpa }));
+    .map((s) => ({ rollNo: s.rollNo, name: s.name, marks: s.s2Marks, sgpa: s.s2Sgpa, photoDataUrl: s.photoDataUrl }));
+  const topOverallList = cohort
+    .slice()
+    .sort((a, b) => b.totalMarks - a.totalMarks)
+    .slice(0, 3)
+    .map((s) => ({
+      rollNo: s.rollNo,
+      name: s.name,
+      marks: s.totalMarks,
+      percentage: s.percentage,
+      cgpa: s.cgpa,
+      photoDataUrl: s.photoDataUrl,
+    }));
   const topOverall = cohort
     .slice()
     .sort((a, b) => b.totalMarks - a.totalMarks)[0] || null;
@@ -787,8 +801,15 @@ export async function getCohortBootstrap(env: Env, user: SessionUser) {
       riskCounts,
       histogram: histBands.map((b) => ({ label: b.label, count: b.count })),
       topScore: topOverall
-        ? { rollNo: topOverall.rollNo, name: topOverall.name, totalMarks: topOverall.totalMarks, percentage: topOverall.percentage }
+        ? {
+            rollNo: topOverall.rollNo,
+            name: topOverall.name,
+            totalMarks: topOverall.totalMarks,
+            percentage: topOverall.percentage,
+            photoDataUrl: topOverall.photoDataUrl,
+          }
         : null,
+      topOverall: topOverallList,
       topS1,
       topS2,
       sem1Subjects: subjectAnalytics.filter((x) => x.semester === 1),
@@ -816,7 +837,7 @@ export async function getComparisonData(env: Env, rolls: string[]) {
 
   const [studentsRes, marksRes] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT s.roll_no, s.name, s.result_status, s.total_marks, s.overall_cgpa,
+      `SELECT s.roll_no, s.name, s.result_status, s.total_marks, s.overall_cgpa, s.photo_data_url,
               sr1.marks_obtained AS s1_marks, sr1.sgpa AS s1_sgpa,
               sr2.marks_obtained AS s2_marks, sr2.sgpa AS s2_sgpa
        FROM students s
@@ -845,6 +866,7 @@ export async function getComparisonData(env: Env, rolls: string[]) {
     result_status: string;
     total_marks: number;
     overall_cgpa: number;
+    photo_data_url: string | null;
     s1_marks: number;
     s1_sgpa: number;
     s2_marks: number;
@@ -915,6 +937,7 @@ export async function getComparisonData(env: Env, rolls: string[]) {
       s1Sgpa: s.s1_sgpa,
       s2Marks: s.s2_marks,
       s2Sgpa: s.s2_sgpa,
+      photoDataUrl: s.photo_data_url || null,
     })),
     sem1Subjects: subjects.filter((s) => s.semester === 1),
     sem2Subjects: subjects.filter((s) => s.semester === 2),
